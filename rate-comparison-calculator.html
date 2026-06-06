@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DHI Mortgage | Rate Comparison Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#00205B;        /* D.R. Horton / DHI deep navy blue */
+    --brand-2:#0a3a8c;      /* lighter blue */
+    --red:#C8102E;          /* America's Builder red accent */
+    --paper:#eef2f8;
+    --card:#ffffff;
+    --ink:#0e1a2d;
+    --ink-soft:#56627a;
+    --line:#dce3ee;
+    --market:#647084;       /* slate for the market column */
+    --market-soft:#eef1f5;
+    --brand-soft:#e6ecf6;
+    --shadow:0 1px 2px rgba(0,32,91,.05), 0 10px 30px rgba(0,32,91,.09);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    background:var(--paper);
+    background-image:radial-gradient(circle at 8% -8%, rgba(0,32,91,.07), transparent 42%),
+                     radial-gradient(circle at 100% 0%, rgba(200,16,46,.06), transparent 36%);
+    color:var(--ink);line-height:1.5;padding:0 0 60px;min-height:100vh;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:0 18px}
+
+  /* ===== Brand bar ===== */
+  .brandbar{
+    background:var(--brand);color:#fff;border-radius:0 0 20px 20px;
+    padding:22px 26px;display:flex;align-items:center;justify-content:space-between;
+    box-shadow:var(--shadow);margin-bottom:30px;gap:16px;flex-wrap:wrap;
+  }
+  .logo{display:flex;align-items:center;gap:13px}
+  .logo .mark{flex:none}
+  .logo .wordmark{display:flex;flex-direction:column;line-height:1}
+  .logo .wm-top{font-family:'Fraunces',serif;font-weight:700;font-size:24px;letter-spacing:.02em;color:#fff}
+  .logo .wm-sub{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#9fb3d6;font-weight:600;margin-top:5px}
+  .brandbar .tagline{font-size:12px;color:#9fb3d6;text-align:right;line-height:1.5}
+  .brandbar .tagline b{color:#fff;font-weight:600;display:block;font-size:13px}
+
+  /* ===== Header ===== */
+  header{margin-bottom:24px}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:10px}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(27px,4.8vw,40px);
+    line-height:1.05;letter-spacing:-.01em;color:var(--brand)}
+  h1 em{font-style:italic;color:var(--red)}
+  .sub{color:var(--ink-soft);font-size:15px;margin-top:11px;max-width:62ch}
+
+  /* ===== term toggle ===== */
+  .term-row{display:flex;align-items:center;gap:14px;margin:24px 0 18px;flex-wrap:wrap}
+  .term-label{font-size:13px;font-weight:600;color:var(--ink-soft)}
+  .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);
+    border-radius:11px;padding:4px;box-shadow:var(--shadow)}
+  .seg button{font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;
+    border:0;background:transparent;color:var(--ink-soft);padding:8px 16px;border-radius:8px;cursor:pointer;transition:.18s}
+  .seg button.on{background:var(--brand);color:#fff}
+
+  /* ===== scenario grid ===== */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .col{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:22px 20px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .col::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+  .col.ours::before{background:var(--brand)}
+  .col.market::before{background:var(--market)}
+
+  .col-tag{display:inline-flex;align-items:center;gap:7px;font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+    padding:5px 10px;border-radius:7px;margin-bottom:6px}
+  .col.ours .col-tag{background:var(--brand-soft);color:var(--brand)}
+  .col.market .col-tag{background:var(--market-soft);color:var(--market)}
+  .col-name input{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--ink);
+    border:0;border-bottom:1px dashed var(--line);background:transparent;width:100%;padding:2px 0;outline:none;margin-bottom:18px}
+  .col.ours .col-name input{color:var(--brand)}
+  .col-name input:focus{border-bottom-color:var(--brand)}
+
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:6px}
+  .ip{position:relative}
+  .ip .sym{position:absolute;top:50%;transform:translateY(-50%);left:13px;color:var(--ink-soft);font-size:15px;font-weight:500}
+  .ip .sym-r{left:auto;right:13px}
+  .ip input{width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:16px;font-weight:500;color:var(--ink);
+    background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px 13px 11px 26px;
+    outline:none;transition:.15s;font-variant-numeric:tabular-nums}
+  .ip.pct input{padding:11px 30px 11px 13px}
+  .ip input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+  .col.market .ip input:focus{border-color:var(--market);box-shadow:0 0 0 3px var(--market-soft)}
+
+  .loanline{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;
+    color:var(--ink-soft);padding-top:6px;margin-top:2px;border-top:1px solid var(--line)}
+  .loanline b{font-family:'IBM Plex Mono',monospace;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+  .result{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .result .lbl{font-size:12px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em}
+  .result .amt{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(30px,6vw,38px);line-height:1.05;margin-top:4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .col.ours .amt{color:var(--brand)}
+  .col.market .amt{color:var(--market)}
+  .result .per{font-size:13px;color:var(--ink-soft);font-weight:400}
+
+  /* ===== savings panel ===== */
+  .panel{margin-top:18px;background:var(--brand);color:#fff;border-radius:18px;padding:30px 28px;
+    box-shadow:0 18px 44px rgba(0,32,91,.28);position:relative;overflow:hidden;
+    border-top:4px solid var(--red)}
+  .panel::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;
+    background:radial-gradient(circle,rgba(200,16,46,.28),transparent 70%);pointer-events:none}
+  .panel .ptag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:#ff9aa8;font-weight:600;margin-bottom:14px}
+  .headline{font-family:'Fraunces',serif;font-size:clamp(22px,4.4vw,30px);font-weight:500;line-height:1.24;letter-spacing:-.01em;position:relative;z-index:1}
+  .headline .big{color:#fff;font-weight:700;font-style:italic;white-space:nowrap;border-bottom:3px solid var(--red);padding-bottom:1px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;position:relative;z-index:1}
+  @media(max-width:560px){.stats{grid-template-columns:1fr;gap:10px}}
+  .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:15px 16px}
+  .stat .s-lbl{font-size:11.5px;color:#a9bbda;font-weight:500}
+  .stat .s-val{font-family:'Fraunces',serif;font-size:25px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums;color:#fff}
+
+  .panel.flat{background:#e3e9f3;color:var(--ink);box-shadow:var(--shadow);border-top:4px solid var(--market)}
+  .panel.flat .ptag{color:var(--market)}
+  .panel.flat .headline .big{color:var(--brand);border-bottom-color:var(--market)}
+  .panel.flat::after{display:none}
+
+  footer{margin-top:24px;font-size:11.5px;color:var(--ink-soft);line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+  footer b{color:var(--ink);font-weight:600}
+  footer .nmls{margin-top:6px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+
+  <!-- ============================================================
+       BRAND BAR  —  replace the inline SVG below with the official
+       DHI Mortgage logo asset (PNG/SVG) when deploying for production.
+       e.g.  <img src="dhi-mortgage-logo.svg" alt="DHI Mortgage" height="44">
+       ============================================================ -->
+  <div class="brandbar">
+    <div class="logo">
+      <svg class="mark" width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="40" height="40" rx="8" fill="#ffffff"/>
+        <path d="M20 7 L33 18 H29 V32 H23 V24 H17 V32 H11 V18 H7 Z" fill="#00205B"/>
+        <rect x="17" y="33.5" width="6" height="2.4" rx="1" fill="#C8102E"/>
+      </svg>
+      <div class="wordmark">
+        <span class="wm-top">DHI <span style="color:#9fb3d6;font-weight:600">Mortgage</span></span>
+        <span class="wm-sub">Atlanta West Division</span>
+      </div>
+    </div>
+    <div class="tagline">
+      <b>Kevin Smith &middot; Loan Officer</b>
+      Lower rates. Real savings.
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="kicker">Rate Comparison Tool</div>
+      <h1>What a <em>lower rate</em> is really worth.</h1>
+      <p class="sub">Compare two financing scenarios side by side. See the monthly difference, the lifetime interest saved, and exactly how much that rate advantage is worth in sticker price.</p>
+    </header>
+
+    <div class="term-row">
+      <span class="term-label">Loan term</span>
+      <div class="seg" id="term">
+        <button data-yrs="30" class="on">30 years</button>
+        <button data-yrs="20">20 years</button>
+        <button data-yrs="15">15 years</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- OUR RATE -->
+      <div class="col ours">
+        <span class="col-tag">● Our Rate</span>
+        <div class="col-name"><input id="nameA" value="DHI Mortgage" aria-label="Scenario A name"></div>
+        <div class="field"><label>Sales price</label>
+          <div class="ip"><span class="sym">$</span><input id="priceA" inputmode="numeric" value="400,000"></div></div>
+        <div class="field"><label>Down payment</label>
+          <div class="ip"><span class="sym">$</span><input id="downA" inputmode="numeric" value="40,000"></div></div>
+        <div class="field"><label>Interest rate</label>
+          <div class="ip pct"><input id="rateA" inputmode="decimal" value="5.99"><span class="sym sym-r">%</span></div></div>
+        <div class="loanline"><span>Loan amount</span><b id="loanA">$360,000</b></div>
+        <div class="result"><div class="lbl">Monthly payment</div>
+          <div class="amt"><span id="payA">$2,156</span> <span class="per">/mo</span></div></div>
+      </div>
+
+      <!-- MARKET RATE -->
+      <div class="col market">
+        <span class="col-tag">● Market Rate</span>
+        <div class="col-name"><input id="nameB" value="Market Rate" aria-label="Scenario B name"></div>
+        <div class="field"><label>Sales price</label>
+          <div class="ip"><span class="sym">$</span><input id="priceB" inputmode="numeric" value="400,000"></div></div>
+        <div class="field"><label>Down payment</label>
+          <div class="ip"><span class="sym">$</span><input id="downB" inputmode="numeric" value="40,000"></div></div>
+        <div class="field"><label>Interest rate</label>
+          <div class="ip pct"><input id="rateB" inputmode="decimal" value="7.25"><span class="sym sym-r">%</span></div></div>
+        <div class="loanline"><span>Loan amount</span><b id="loanB">$360,000</b></div>
+        <div class="result"><div class="lbl">Monthly payment</div>
+          <div class="amt"><span id="payB">$2,456</span> <span class="per">/mo</span></div></div>
+      </div>
+    </div>
+
+    <!-- SAVINGS PANEL -->
+    <div class="panel" id="panel">
+      <div class="ptag">The Bottom Line</div>
+      <div class="headline" id="headline"></div>
+      <div class="stats">
+        <div class="stat"><div class="s-lbl">Monthly savings</div><div class="s-val" id="sMonthly">—</div></div>
+        <div class="stat"><div class="s-lbl">Interest saved over loan</div><div class="s-val" id="sInterest">—</div></div>
+        <div class="stat"><div class="s-lbl">Same as cutting the price by</div><div class="s-val" id="sPrice">—</div></div>
+      </div>
+    </div>
+
+    <footer>
+      <b>For illustration only.</b> Figures show principal &amp; interest based on the inputs above and do not include taxes, insurance, HOA, PMI, or closing costs, and are not a loan offer, commitment, or statement of APR. Actual terms depend on credit approval and program guidelines.
+      <div class="nmls">DHI Mortgage Company, Ltd. &middot; Equal Housing Lender &middot; NMLS #______</div>
+    </footer>
+  </div>
+
+<script>
+(function(){
+  var term = 30;
+  var fmt0 = function(n){ return n.toLocaleString('en-US',{maximumFractionDigits:0}); };
+  var usd  = function(n){ return '$' + fmt0(Math.round(n)); };
+  function num(v){ var n = parseFloat(String(v).replace(/[^0-9.]/g,'')); return isFinite(n)?n:0; }
+
+  function factor(annualRatePct, n){
+    var r = annualRatePct/100/12;
+    if(r === 0) return 1/n;
+    var p = Math.pow(1+r, n);
+    return r*p/(p-1);
+  }
+  function payment(loan, ratePct, n){ return loan * factor(ratePct, n); }
+
+  function bindCurrency(id){
+    var el = document.getElementById(id);
+    el.addEventListener('input', function(){
+      var caretFromEnd = el.value.length - el.selectionStart;
+      var n = num(el.value);
+      el.value = n ? fmt0(n) : '';
+      var pos = Math.max(0, el.value.length - caretFromEnd);
+      try{ el.setSelectionRange(pos,pos); }catch(e){}
+      calc();
+    });
+  }
+  ['priceA','downA','priceB','downB'].forEach(bindCurrency);
+  ['rateA','rateB','nameA','nameB'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', calc);
+  });
+
+  var seg = document.getElementById('term');
+  seg.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    [].forEach.call(seg.children, function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    term = parseInt(b.getAttribute('data-yrs'),10);
+    calc();
+  });
+
+  function calc(){
+    var n = term*12;
+    var priceA = num(document.getElementById('priceA').value);
+    var downA  = num(document.getElementById('downA').value);
+    var rateA  = num(document.getElementById('rateA').value);
+    var loanA  = Math.max(0, priceA - downA);
+    var payA   = payment(loanA, rateA, n);
+
+    var priceB = num(document.getElementById('priceB').value);
+    var downB  = num(document.getElementById('downB').value);
+    var rateB  = num(document.getElementById('rateB').value);
+    var loanB  = Math.max(0, priceB - downB);
+    var payB   = payment(loanB, rateB, n);
+
+    document.getElementById('loanA').textContent = usd(loanA);
+    document.getElementById('loanB').textContent = usd(loanB);
+    document.getElementById('payA').textContent  = usd(payA);
+    document.getElementById('payB').textContent  = usd(payB);
+
+    var nameA = document.getElementById('nameA').value || 'our rate';
+    var monthlyDiff = payB - payA;
+    var interestDiff = (payB*n) - (payA*n);
+
+    var panel = document.getElementById('panel');
+    var headline = document.getElementById('headline');
+
+    if(monthlyDiff > 0.5 && rateB > 0){
+      var loanForOurPay = payA / factor(rateB, n);
+      var equivPrice = loanForOurPay + downB;
+      var priceCut = Math.max(0, priceB - equivPrice);
+
+      panel.className = 'panel';
+      headline.innerHTML = 'At ' + escapeHtml(nameA) + ', the same monthly payment buys this home as if its price were cut by <span class="big">' + usd(priceCut) + '</span>.';
+      document.getElementById('sMonthly').textContent  = usd(monthlyDiff) + '/mo';
+      document.getElementById('sInterest').textContent = usd(interestDiff);
+      document.getElementById('sPrice').textContent    = usd(priceCut);
+    } else if (Math.abs(monthlyDiff) <= 0.5){
+      panel.className = 'panel flat';
+      headline.innerHTML = 'Both scenarios land at the same monthly payment. Adjust a rate or price to see the difference.';
+      ['sMonthly','sInterest','sPrice'].forEach(function(id){ document.getElementById(id).textContent='—'; });
+    } else {
+      panel.className = 'panel flat';
+      headline.innerHTML = 'In this comparison the left scenario costs <b>' + usd(Math.abs(monthlyDiff)) + '/mo more</b>. Put the lower rate on the left to show the savings.';
+      ['sMonthly','sInterest','sPrice'].forEach(function(id){ document.getElementById(id).textContent='—'; });
+    }
+  }
+
+  function escapeHtml(s){ return String(s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  calc();
+})();
+</script>
+</body>
+</html>
