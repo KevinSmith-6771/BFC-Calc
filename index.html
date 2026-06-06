@@ -64,6 +64,9 @@
   .seg button{font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;
     border:0;background:transparent;color:var(--ink-soft);padding:8px 16px;border-radius:8px;cursor:pointer;transition:.18s}
   .seg button.on{background:var(--brand);color:#fff}
+  .term-fixed{display:inline-flex;align-items:center;font-family:'IBM Plex Mono',monospace;
+    font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--brand);color:#fff;padding:9px 16px;border-radius:9px;box-shadow:var(--shadow)}
 
   /* ===== scenario grid ===== */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -167,11 +170,7 @@
 
     <div class="term-row">
       <span class="term-label">Loan term</span>
-      <div class="seg" id="term">
-        <button data-yrs="30" class="on">30 years</button>
-        <button data-yrs="20">20 years</button>
-        <button data-yrs="15">15 years</button>
-      </div>
+      <span class="term-fixed">30-Year Fixed</span>
     </div>
 
     <div class="grid">
@@ -184,7 +183,7 @@
         <div class="field"><label>Down payment</label>
           <div class="ip"><span class="sym">$</span><input id="downA" inputmode="numeric" value="40,000"></div></div>
         <div class="field"><label>Interest rate</label>
-          <div class="ip pct"><input id="rateA" inputmode="decimal" value="5.99"><span class="sym sym-r">%</span></div></div>
+          <div class="ip pct"><input id="rateA" inputmode="decimal" value="4.99"><span class="sym sym-r">%</span></div></div>
         <div class="loanline"><span>Loan amount</span><b id="loanA">$360,000</b></div>
         <div class="result"><div class="lbl">Monthly payment</div>
           <div class="amt"><span id="payA">$2,156</span> <span class="per">/mo</span></div></div>
@@ -199,7 +198,7 @@
         <div class="field"><label>Down payment</label>
           <div class="ip"><span class="sym">$</span><input id="downB" inputmode="numeric" value="40,000"></div></div>
         <div class="field"><label>Interest rate</label>
-          <div class="ip pct"><input id="rateB" inputmode="decimal" value="7.25"><span class="sym sym-r">%</span></div></div>
+          <div class="ip pct"><input id="rateB" inputmode="decimal" value="6.53"><span class="sym sym-r">%</span></div></div>
         <div class="loanline"><span>Loan amount</span><b id="loanB">$360,000</b></div>
         <div class="result"><div class="lbl">Monthly payment</div>
           <div class="amt"><span id="payB">$2,456</span> <span class="per">/mo</span></div></div>
@@ -252,15 +251,6 @@
   ['priceA','downA','priceB','downB'].forEach(bindCurrency);
   ['rateA','rateB','nameA','nameB'].forEach(function(id){
     document.getElementById(id).addEventListener('input', calc);
-  });
-
-  var seg = document.getElementById('term');
-  seg.addEventListener('click', function(e){
-    var b = e.target.closest('button'); if(!b) return;
-    [].forEach.call(seg.children, function(x){ x.classList.remove('on'); });
-    b.classList.add('on');
-    term = parseInt(b.getAttribute('data-yrs'),10);
-    calc();
   });
 
   function calc(){
